@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceBot AI</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <h1>FinanceBot AI</h1>
+                </div>
+                <p class="subtitle">Seu assistente inteligente para análise financeira</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-robot"></i> Funcionalidades</h3>
+                    <div class="feature-buttons">
+                        <button class="feature-btn" onclick="showAnalysisForm()">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                            Analisar Demonstrativo
+                        </button>
+                        <button class="feature-btn" onclick="showExpenseForm()">
+                            <i class="fas fa-question-circle"></i>
+                            Perguntar sobre Gastos
+                        </button>
+                        <button class="feature-btn" onclick="generateInsights()">
+                            <i class="fas fa-lightbulb"></i>
+                            Gerar Insights
+                        </button>
+                        <button class="feature-btn" onclick="showDataForm()">
+                            <i class="fas fa-plus-circle"></i>
+                            Adicionar Dados
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3><i class="fas fa-history"></i> Sessão</h3>
+                    <div class="session-info">
+                        <p>ID da Sessão:</p>
+                        <span id="session-id" class="session-id-display">Nova Sessão</span>
+                        <button class="btn-secondary" onclick="newSession()">Nova Sessão</button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Chat Area -->
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2><i class="fas fa-comments"></i> Conversa com FinanceBot</h2>
+                    <button class="btn-clear" onclick="clearChat()">
+                        <i class="fas fa-trash"></i> Limpar Chat
+                    </button>
+                </div>
+
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message bot-message">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <p>Olá! Sou o FinanceBot, seu assistente de análise financeira com IA. Como posso ajudá-lo hoje?</p>
+                            <span class="message-time">Agora</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-container">
+                    <div class="chat-input">
+                        <input type="text" id="message-input" placeholder="Digite sua mensagem..." onkeypress="handleKeyPress(event)">
+                        <button onclick="sendMessage()" class="send-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modals -->
+        <!-- Modal de Análise de Demonstrativo -->
+        <div id="analysis-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-file-invoice-dollar"></i> Análise de Demonstrativo Financeiro</h3>
+                    <span class="close" onclick="closeModal('analysis-modal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <form id="analysis-form">
+                        <div class="form-group">
+                            <label>Dados Financeiros (JSON):</label>
+                            <textarea id="financial-data" rows="10" placeholder='{"receitas": 100000, "despesas": 80000, "lucro_liquido": 20000, "ativos": 500000, "passivos": 300000}'></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" onclick="analyzeFinancialStatement()" class="btn-primary">
+                                <i class="fas fa-chart-bar"></i> Analisar
+                            </button>
+                            <button type="button" onclick="closeModal('analysis-modal')" class="btn-secondary">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Pergunta sobre Gastos -->
+        <div id="expense-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-question-circle"></i> Pergunta sobre Gastos</h3>
+                    <span class="close" onclick="closeModal('expense-modal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <form id="expense-form">
+                        <div class="form-group">
+                            <label>Sua pergunta:</label>
+                            <textarea id="expense-question" rows="4" placeholder="Ex: Qual categoria de gastos teve maior impacto no último mês?"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" onclick="askExpenseQuestion()" class="btn-primary">
+                                <i class="fas fa-search"></i> Perguntar
+                            </button>
+                            <button type="button" onclick="closeModal('expense-modal')" class="btn-secondary">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Adicionar Dados -->
+        <div id="data-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-plus-circle"></i> Adicionar Dados Financeiros</h3>
+                    <span class="close" onclick="closeModal('data-modal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <form id="data-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Tipo:</label>
+                                <select id="data-type">
+                                    <option value="income">Receita</option>
+                                    <option value="expense">Despesa</option>
+                                    <option value="investment">Investimento</option>
+                                    <option value="asset">Ativo</option>
+                                    <option value="liability">Passivo</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Valor (R$):</label>
+                                <input type="number" id="data-amount" step="0.01" placeholder="0.00">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Descrição:</label>
+                            <input type="text" id="data-description" placeholder="Ex: Vendas do mês de janeiro">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Categoria:</label>
+                                <input type="text" id="data-category" placeholder="Ex: Vendas, Marketing, Operacional">
+                            </div>
+                            <div class="form-group">
+                                <label>Data:</label>
+                                <input type="date" id="data-date">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" onclick="addFinancialData()" class="btn-primary">
+                                <i class="fas fa-save"></i> Adicionar
+                            </button>
+                            <button type="button" onclick="closeModal('data-modal')" class="btn-secondary">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Processando com IA...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
